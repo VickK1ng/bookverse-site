@@ -197,6 +197,11 @@ function renderRail() {
     li.appendChild(b);
     ul.appendChild(li);
   });
+  // на узком экране список глав — горизонтальный: подкручиваем к активной главе
+  const cur = ul.querySelector('[aria-current="true"]');
+  if (cur && window.matchMedia("(max-width: 900px)").matches) {
+    cur.scrollIntoView({ inline: "center", block: "nearest" });
+  }
 }
 
 function cardFor(s, extraClass = "") {
@@ -237,15 +242,20 @@ function renderCondensate() {
 
 function renderChars() {
   const book = state.book, list = extractCharacters(book, state.gate - 1);
-  const cols = book.chapters.length;
+  const max = list.length ? Math.max(...list.map((r) => Math.max(...r.per, 1))) : 1;
   const html = list.map((r) => {
     const bars = r.per.map((v, i) => {
-      const h = v ? Math.max(3, Math.round((v / Math.max(...r.per, 1)) * 16)) : 0;
-      return `<i class="${i <= state.gate - 1 ? "on" : ""}" style="height:${h}px"></i>`;
+      const beyond = i > state.gate - 1;
+      const h = v && !beyond ? Math.max(3, Math.round((v / max) * 16)) : 2;
+      const cls = beyond ? "off" : v ? "on" : "";
+      const t = beyond ? `глава ${i + 1}: за шторкой` : `глава ${i + 1}: ${v} упом.`;
+      return `<i class="${cls}" style="height:${h}px" title="${t}"></i>`;
     }).join("");
     return `<div class="char"><span class="name">${esc(r.label)}</span><span class="bars">${bars}</span><span class="cnt">${r.total}</span></div>`;
   }).join("");
-  $("#p-chars").innerHTML = html || `<p class="empty-hint">Имён пока не нашлось: нужно больше текста или диалогов.</p>`;
+  $("#p-chars").innerHTML = html
+    ? `<p class="empty-hint" style="padding-bottom:6px">Столбики — упоминания по главам (слева направо), справа — всего в открытых главах.</p>${html}`
+    : `<p class="empty-hint">Имён пока не нашлось: нужно больше текста или диалогов.</p>`;
 }
 
 function renderText(keepScroll) {
