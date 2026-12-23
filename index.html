@@ -3,106 +3,153 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bookverse — краткий итог</title>
-<style>
-:root{--bg:#0e1116;--card:#161b22;--ink:#e6edf3;--mut:#9aa7b4;--acc:#5ec8a8;--warn:#e6b455;--bad:#e06c6c;--line:#232a33}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-.wrap{max-width:940px;margin:0 auto;padding:28px 18px 64px}
-h1{font-size:28px;margin:0 0 4px}
-.sub{color:var(--mut);font-size:14px;margin-bottom:22px}
-h2{font-size:20px;margin:34px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-h3{font-size:16px;margin:18px 0 8px;color:var(--acc)}
-p{margin:8px 0}
-ul{margin:8px 0;padding-left:20px}
-li{margin:5px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:680px){.grid{grid-template-columns:1fr}}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;margin-right:6px;font-weight:600}
-.ok{background:rgba(94,200,168,.15);color:var(--acc)}
-.warn{background:rgba(230,180,85,.15);color:var(--warn)}
-.bad{background:rgba(224,108,108,.15);color:var(--bad)}
-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mut);font-weight:600}
-.big{font-size:26px;font-weight:700;color:var(--acc)}
-.kpi{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}
-.kpi .box{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.kpi .box small{color:var(--mut);display:block;font-size:12px}
-.muted{color:var(--mut)}
-.foot{margin-top:36px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
-code{background:#1d232c;padding:1px 6px;border-radius:6px;font-size:13px}
-</style>
+<title>Bookverse — своя книга в читаемые форматы</title>
+<meta name="description" content="Загрузите книгу и получите спойлер-безопасный рекап, конденсат с цитатами из источника и карту персонажей. Файл обрабатывается в браузере.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div class="wrap">
-<h1>Bookverse <span class="muted" style="font-size:18px">(Zipbook)</span></h1>
-<div class="sub">Краткий итог проекта на 22.12.2026 — человеческим языком, без шума.</div>
 
-<div class="card">
-<h3 style="margin-top:0">В двух словах</h3>
-<p>Сервис, который превращает <b>любую книгу</b> (свой PDF / EPUB / FB2) в обогащённые форматы чтения: спойлер-безопасный рекап «previously on» по твоей позиции, конденсат с <b>цитатой на каждое утверждение</b>, карту персонажей и ручку «показать до главы N». Ядро — <b>соединение 4 компонентов</b>, которого на рынке вместе нет ни у кого. Ориентир-конкурент — NotebookLM (Google), но специализированно под книги и с RU.</p>
-</div>
+<header class="top">
+  <div class="brand">Bookverse <small>своя книга в читаемые форматы</small></div>
+  <span class="ver" id="ver" title="версия сборки">—</span>
+  <button class="btn ghost small" id="btnReset" hidden>Другая книга</button>
+  <label class="btn" for="file" id="btnUploadTop" hidden>Загрузить файл</label>
+  <input type="file" id="file" accept=".txt,.md,.markdown,.fb2,text/plain" class="sr">
+</header>
 
-<h2>Как шли (вехи)</h2>
-<div class="grid">
-<div class="card"><span class="tag ok">30.11–01.12</span><b>Разведка</b><br>19 global + 7 RU конкурентов по 5 осям, боли читателей, rich-форматы, экономика.</div>
-<div class="card"><span class="tag ok">02.12</span><b>MVP-спека</b><br>Матрица конкурентов, приоритизация 14 фич → ядро, unit-экономика.</div>
-<div class="card"><span class="tag ok">10–17.12</span><b>Чеклист v1</b><br>Launch-readiness + проверяемые приёмочные критерии ядра.</div>
-<div class="card"><span class="tag ok">11–12.12</span><b>Прототипы</b><br>Все 4 компонента в исполняемом коде; end-to-end PASS на «Карениной».</div>
-<div class="card"><span class="tag ok">12–22.12</span><b>Ночной инжиниринг</b><br>Сущности/карта лиц, гейты, A/B; починка ночного цикла.</div>
-<div class="card"><span class="tag warn">22.12</span><b>Цикл + A/B</b><br>Ночь по времени до 08:00; A/B-эволюция по накопленной статистике.</div>
-</div>
+<!-- ================= пустое состояние ================= -->
+<section class="start" id="start">
+  <div class="drop" id="drop">
+    <h1>Ваша книга — в рекап, конденсат и карту персонажей</h1>
+    <p>Перетащите файл <b>.txt</b>, <b>.md</b> или <b>.fb2</b> — или откройте демо-книгу. Всё считается здесь же, в браузере: файл никуда не отправляется и не попадает в обучение моделей.</p>
+    <div class="row">
+      <label class="btn" for="file">Выбрать файл</label>
+      <button class="btn ghost" id="btnDemo">Открыть демо-книгу</button>
+      <button class="btn ghost" id="btnPaste">Вставить текст</button>
+    </div>
+    <div class="hint" id="hint">Глава определяется по заголовкам «Глава N» / «Chapter N»; если их нет — по абзацам.</div>
+    <div class="err" id="err" role="alert"></div>
+    <textarea id="paste" hidden placeholder="Вставьте текст книги (минимум несколько абзацев)…"></textarea>
+    <div class="row" id="pasteRow" hidden>
+      <button class="btn" id="btnPasteGo">Разобрать текст</button>
+      <button class="btn ghost" id="btnPasteCancel">Отмена</button>
+    </div>
+  </div>
 
-<h2>Экономика ядра</h2>
-<div class="kpi">
-<div class="box"><small>Себестоимость</small><div class="big">≈$0.5</div><small>на книгу (COGS)</small></div>
-<div class="box"><small>Валовая маржа</small><div class="big">74–96%</div><small>при $99–149/год</small></div>
-<div class="box"><small>Безубыточность</small><div class="big">~115</div><small>юзеров/мес</small></div>
-<div class="box"><small>Ценовой коридор</small><div class="big">$99–149</div><small>global / год; RU 399–799₽/мес</small></div>
-</div>
+  <div class="about">
+    <h2>Что умеет</h2>
+    <p class="lead">Четыре вещи, которые обычно живут в разных сервисах — здесь работают на одном вашем файле.</p>
+    <div class="about-list">
+      <div class="about-row">
+        <div>
+          <h3>Структура книги</h3>
+          <p>Файл превращается в дерево глав с уровнем доверия: явные заголовки — высокая уверенность, разбиение по абзацам — низкая.</p>
+        </div>
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <path d="M14 12 V78" stroke="#16161A" stroke-width="1.2"/>
+          <g fill="none" stroke="#16161A" stroke-width="1.2">
+            <path d="M14 20 H44"/><path d="M14 42 H44"/><path d="M14 64 H44"/>
+          </g>
+          <g fill="#16161A" opacity=".75">
+            <rect x="48" y="16" width="74" height="8"/><rect x="48" y="38" width="96" height="8"/><rect x="48" y="60" width="62" height="8"/>
+          </g>
+          <g stroke="#B3261E" stroke-width="1.2" fill="none">
+            <path d="M150 20 h10 v10"/><path d="M150 42 h16 v10"/>
+          </g>
+        </svg>
+      </div>
+      <div class="about-row">
+        <div>
+          <h3>Цитата из источника, а не пересказ</h3>
+          <p>Каждое утверждение в конденсате — дословный фрагмент вашего файла. Нажмите «к источнику» — откроется место в книге.</p>
+        </div>
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <g fill="#16161A" opacity=".7">
+            <rect x="16" y="16" width="120" height="6"/><rect x="16" y="28" width="150" height="6"/>
+            <rect x="16" y="40" width="98" height="6"/>
+          </g>
+          <rect x="10" y="54" width="132" height="22" fill="none" stroke="#B3261E" stroke-width="1.2"/>
+          <g fill="#16161A" opacity=".7"><rect x="16" y="60" width="118" height="5"/><rect x="16" y="68" width="76" height="5"/></g>
+          <path d="M146 62 h22 v-10" stroke="#B3261E" stroke-width="1.2" fill="none" stroke-dasharray="3 3"/>
+          <circle cx="168" cy="46" r="4" fill="#B3261E"/>
+        </svg>
+      </div>
+      <div class="about-row">
+        <div>
+          <h3>Шторка спойлера</h3>
+          <p>Одна ручка — «показывать до главы N». Всё, что дальше вашей позиции, закрыто штрихом, а не спрятано в другом меню.</p>
+        </div>
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <path d="M16 34 H184" stroke="#C9C2B3" stroke-width="3"/>
+          <path d="M16 34 H104" stroke="#B3261E" stroke-width="3"/>
+          <circle cx="104" cy="34" r="7" fill="#B3261E"/>
+          <g fill="#16161A" opacity=".55">
+            <rect x="112" y="28" width="18" height="11"/><rect x="134" y="28" width="26" height="11"/><rect x="164" y="28" width="14" height="11"/>
+          </g>
+          <g fill="#16161A" opacity=".75">
+            <rect x="16" y="58" width="80" height="6"/><rect x="16" y="70" width="120" height="6"/>
+          </g>
+        </svg>
+      </div>
+      <div class="about-row">
+        <div>
+          <h3>Без отправки файла</h3>
+          <p>Обработка идёт в этой вкладке. Ни загрузки на сервер, ни очереди на обучение — закрыли вкладку, текст исчез.</p>
+        </div>
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="14" y="24" width="34" height="42" fill="none" stroke="#16161A" stroke-width="1.2"/>
+          <path d="M22 34 h18 M22 42 h18 M22 50 h12" stroke="#16161A" stroke-width="1.2"/>
+          <path d="M56 45 H92" stroke="#16161A" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <path d="M86 40 l8 5 -8 5" fill="#16161A"/>
+          <rect x="100" y="26" width="52" height="38" fill="none" stroke="#16161A" stroke-width="1.2"/>
+          <path d="M112 40 h28 M112 48 h20" stroke="#B3261E" stroke-width="1.2"/>
+          <g stroke="#B3261E" stroke-width="1.2" opacity=".85">
+            <path d="M162 34 l22 22"/><path d="M184 34 l-22 22"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step"><b>1. Загрузите файл</b>Текст остаётся в браузере.</div>
+      <div class="step"><b>2. Поставьте шторку</b>Выберите главу, до которой дошли.</div>
+      <div class="step"><b>3. Читайте</b>Рекап, конденсат, персонажи — без спойлеров.</div>
+    </div>
+  </div>
+</section>
 
-<h2>Продукт: что построено (4 компонента ядра)</h2>
-<div class="card"><b>1 · Свой файл → структура.</b> PDF/EPUB/FB2 → дерево глав с уровнем доверия. Калибровка на реальных книгах: F1 0.94–1.00; confidence по структуре файла (0.95 при явных закладках → 0.55 при едином кегле). <span class="tag ok">работает</span></div>
-<div class="card"><b>2 · Grounded-цитата.</b> Цитата = прямой фрагмент источника (не пересказ), со спойлер-гейтом. Точность 0.99, recall 1.00, RU без деградации. <span class="tag ok">работает</span></div>
-<div class="card"><b>3 · Ручки гранулярности L2/L3.</b> Диапазон глав «от–до» + чипы сущностей × порог главы; позиция чтения не трогается (Δ=0). RU-имена распознаются. <span class="tag ok">работает (прототип)</span></div>
-<div class="card"><b>4 · No-train pledge технически.</b> Каскад-удаление файла → производных, гейт AI-провайдера, фидбек не открывает исключение (анти-Gemini «unless feedback»). <span class="tag ok">работает</span></div>
-<p class="muted">Что пока <b>не</b> продукт: конденсат = детерминированный фрагмент, не LLM-пересказ; распознавание сущностей = эвристика, не боевой NER; карта лиц хрупкая (см. инсайты).</p>
+<!-- ================= рабочая область ================= -->
+<section class="ws" id="ws">
+  <aside class="rail">
+    <div class="gate">
+      <label for="gate">Показывать до главы <output id="gateOut">—</output></label>
+      <input type="range" id="gate" min="1" max="1" value="1" step="1">
+      <div class="note" id="gateNote">Дальше шторки — только штрих.</div>
+    </div>
+    <ul class="chapters" id="chapters"></ul>
+  </aside>
 
-<h2>Инсайты</h2>
-<div class="grid">
-<div class="card"><span class="tag ok">продукт</span><b>Белый океан = соединение, а не функция.</b><br>Каждый элемент по отдельности где-то есть; вместе — ни у кого. Peel закрыл форму (BYO + покапительный spoiler-safe), но только EN и L1 (по прогрессу). Пусто: ручка L2/L3, grounded-цитата в документе, no-train на своём файле, RU.</div>
-<div class="card"><span class="tag ok">доверие</span><b>no-train пуст на всём рынке.</b><br>Из 10 global + 4 RU no-train на СВОЁМ файле не даёт никто (Perlego — только на каталоге издателя). Imprint/Learneo обучаются напрямую. Клин валиден.</div>
-<div class="card"><span class="tag warn">RU</span><b>RU-ядро пусто (21 подтверждение).</b><br>Яндекс «люмен» не работает на загруженных файлах; якорь пересмотра — 01.06.2027. Ни один RU-игрок не обрабатывает свой файл читателя.</div>
-<div class="card"><span class="tag bad">риск</span><b>Карта персонажей — и сила, и хрупкость.</b><br>Единственное реальное преимущество, но: род (муж. творительный → женский чип), отчества, одно имя на трёх людей. В MVP не заявлять до закрытия C197/C169/C173/C190.</div>
-</div>
-<p><b>Инженерный урок:</b> «зелёный» ≠ «проверено». Мёртвые AC-проверки и несовпадение «эпохи индекса» уже давали ложную правду (витрина сменила карту Гоголя без единого падения метрики). Теперь это ловится ночным чеком.</p>
+  <div class="main">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-recap" aria-selected="true" aria-controls="p-recap">Рекап</button>
+      <button role="tab" id="tab-cond" aria-selected="false" aria-controls="p-cond">Конденсат</button>
+      <button role="tab" id="tab-chars" aria-selected="false" aria-controls="p-chars">Персонажи</button>
+      <button role="tab" id="tab-text" aria-selected="false" aria-controls="p-text">Текст</button>
+      <span class="spacer"></span>
+      <button id="btnCopy" style="border:0;background:transparent;color:#726E64;font-size:13px;padding:9px 4px">Скопировать рекап</button>
+    </div>
 
-<h2>Конкуренты (ключевое)</h2>
-<table>
-<tr><th>Игрок</th><th>Свой файл</th><th>Чем силён / чего нет</th></tr>
-<tr><td><b>Gemini Notebook</b></td><td>Да</td><td>BYO + RU + 80 языков, цитата только в чате, $4.99. Нет фич чтения (рекап по позиции, оффлайн).</td></tr>
-<tr><td><b>Peel</b> ★</td><td>Да</td><td>BYO + spoiler-safe рекап, free. Но EN-only, L1, без цитаты/no-train/ручки.</td></tr>
-<tr><td><b>Blinkist PRO</b></td><td>Да (PRO)</td><td>$139.99+/год. Прямо собирает данные в AI-фичи.</td></tr>
-<tr><td><b>MBook</b> (Synapps)</td><td>Да</td><td>Карточки из PDF/EPUB/FB2, 180+ языков. Без цитат и rich-форматов.</td></tr>
-<tr><td><b>Яндекс Книги</b></td><td>Нет</td><td>Саммари внутри Плюса (449₽). BYO=0; «люмен» не на своих файлах.</td></tr>
-<tr><td><b>СоКратко / MyBook / SmartReading</b></td><td>Нет</td><td>Авторские саммари, rich нет, BYO нет. SmartReading 799→399₽/мес.</td></tr>
-</table>
-<p class="muted">Итог: ядро «своя книга + продукт чтения» частично закрывают только Peel (главы) и MBook (карточки). Ни один не даёт «рекап по позиции + ручка гранулярности + цитата + RU» в одном продукте.</p>
+    <div class="panel" id="p-recap" role="tabpanel" aria-labelledby="tab-recap"></div>
+    <div class="panel" id="p-cond" role="tabpanel" aria-labelledby="tab-cond" hidden></div>
+    <div class="panel" id="p-chars" role="tabpanel" aria-labelledby="tab-chars" hidden></div>
+    <div class="panel read" id="p-text" role="tabpanel" aria-labelledby="tab-text" hidden></div>
 
-<h2>Где сейчас / что дальше</h2>
-<ul>
-<li><span class="tag ok">сделано</span> Ночной цикл починен: лимит по времени до 08:00, зависания убиваются таймаутом.</li>
-<li><span class="tag ok">сделано</span> A/B-эволюция по статистике: решение при n≥3 прогонов, копия победителя только при проигрыше &gt;30%, без авто-мутаций.</li>
-<li><span class="tag warn">дальше</span> C197 (род в склейке) → C155–C157; витрину пере-снимать при каждом бампе индекса.</li>
-<li><span class="tag warn">v1</span> 4 компонента + end-to-end есть; боевой LLM-конденсат и реальный NER — следующий шаг.</li>
-<li><span class="tag warn">цена</span> global $99–149/год; RU 399–799₽/мес, не дешевле 449₽ бандла Плюса.</li>
-</ul>
+    <div class="status" id="status"></div>
+  </div>
+</section>
 
-<div class="foot">
-Источники: <code>research/09</code> (launch-readiness), <code>research/10</code> (приёмочный чеклист), <code>ОТЧЁТ_НОЧИ.md</code>, <code>intel/AB_VARIANTS</code>, <code>research/07–08</code>. Собрано агентом 22.12.2026. Все цифры — из замеров харнессов, не оценки.
-</div>
-</div>
+<script src="app.js"></script>
 </body>
 </html>

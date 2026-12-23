@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookverse — краткий итог</title>
+<style>
+:root{--bg:#0e1116;--card:#161b22;--ink:#e6edf3;--mut:#9aa7b4;--acc:#5ec8a8;--warn:#e6b455;--bad:#e06c6c;--line:#232a33}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:940px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:14px;margin-bottom:22px}
+h2{font-size:20px;margin:34px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:18px 0 8px;color:var(--acc)}
+p{margin:8px 0}
+ul{margin:8px 0;padding-left:20px}
+li{margin:5px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;margin-right:6px;font-weight:600}
+.ok{background:rgba(94,200,168,.15);color:var(--acc)}
+.warn{background:rgba(230,180,85,.15);color:var(--warn)}
+.bad{background:rgba(224,108,108,.15);color:var(--bad)}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+.big{font-size:26px;font-weight:700;color:var(--acc)}
+.kpi{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}
+.kpi .box{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .box small{color:var(--mut);display:block;font-size:12px}
+.muted{color:var(--mut)}
+.foot{margin-top:36px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+code{background:#1d232c;padding:1px 6px;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Bookverse <span class="muted" style="font-size:18px">(Zipbook)</span></h1>
+<div class="sub">Краткий итог проекта на 22.12.2026 — человеческим языком, без шума.</div>
+
+<div class="card">
+<h3 style="margin-top:0">В двух словах</h3>
+<p>Сервис, который превращает <b>любую книгу</b> (свой PDF / EPUB / FB2) в обогащённые форматы чтения: спойлер-безопасный рекап «previously on» по твоей позиции, конденсат с <b>цитатой на каждое утверждение</b>, карту персонажей и ручку «показать до главы N». Ядро — <b>соединение 4 компонентов</b>, которого на рынке вместе нет ни у кого. Ориентир-конкурент — NotebookLM (Google), но специализированно под книги и с RU.</p>
+</div>
+
+<h2>Как шли (вехи)</h2>
+<div class="grid">
+<div class="card"><span class="tag ok">30.11–01.12</span><b>Разведка</b><br>19 global + 7 RU конкурентов по 5 осям, боли читателей, rich-форматы, экономика.</div>
+<div class="card"><span class="tag ok">02.12</span><b>MVP-спека</b><br>Матрица конкурентов, приоритизация 14 фич → ядро, unit-экономика.</div>
+<div class="card"><span class="tag ok">10–17.12</span><b>Чеклист v1</b><br>Launch-readiness + проверяемые приёмочные критерии ядра.</div>
+<div class="card"><span class="tag ok">11–12.12</span><b>Прототипы</b><br>Все 4 компонента в исполняемом коде; end-to-end PASS на «Карениной».</div>
+<div class="card"><span class="tag ok">12–22.12</span><b>Ночной инжиниринг</b><br>Сущности/карта лиц, гейты, A/B; починка ночного цикла.</div>
+<div class="card"><span class="tag warn">22.12</span><b>Цикл + A/B</b><br>Ночь по времени до 08:00; A/B-эволюция по накопленной статистике.</div>
+</div>
+
+<h2>Экономика ядра</h2>
+<div class="kpi">
+<div class="box"><small>Себестоимость</small><div class="big">≈$0.5</div><small>на книгу (COGS)</small></div>
+<div class="box"><small>Валовая маржа</small><div class="big">74–96%</div><small>при $99–149/год</small></div>
+<div class="box"><small>Безубыточность</small><div class="big">~115</div><small>юзеров/мес</small></div>
+<div class="box"><small>Ценовой коридор</small><div class="big">$99–149</div><small>global / год; RU 399–799₽/мес</small></div>
+</div>
+
+<h2>Продукт: что построено (4 компонента ядра)</h2>
+<div class="card"><b>1 · Свой файл → структура.</b> PDF/EPUB/FB2 → дерево глав с уровнем доверия. Калибровка на реальных книгах: F1 0.94–1.00; confidence по структуре файла (0.95 при явных закладках → 0.55 при едином кегле). <span class="tag ok">работает</span></div>
+<div class="card"><b>2 · Grounded-цитата.</b> Цитата = прямой фрагмент источника (не пересказ), со спойлер-гейтом. Точность 0.99, recall 1.00, RU без деградации. <span class="tag ok">работает</span></div>
+<div class="card"><b>3 · Ручки гранулярности L2/L3.</b> Диапазон глав «от–до» + чипы сущностей × порог главы; позиция чтения не трогается (Δ=0). RU-имена распознаются. <span class="tag ok">работает (прототип)</span></div>
+<div class="card"><b>4 · No-train pledge технически.</b> Каскад-удаление файла → производных, гейт AI-провайдера, фидбек не открывает исключение (анти-Gemini «unless feedback»). <span class="tag ok">работает</span></div>
+<p class="muted">Что пока <b>не</b> продукт: конденсат = детерминированный фрагмент, не LLM-пересказ; распознавание сущностей = эвристика, не боевой NER; карта лиц хрупкая (см. инсайты).</p>
+
+<h2>Инсайты</h2>
+<div class="grid">
+<div class="card"><span class="tag ok">продукт</span><b>Белый океан = соединение, а не функция.</b><br>Каждый элемент по отдельности где-то есть; вместе — ни у кого. Peel закрыл форму (BYO + покапительный spoiler-safe), но только EN и L1 (по прогрессу). Пусто: ручка L2/L3, grounded-цитата в документе, no-train на своём файле, RU.</div>
+<div class="card"><span class="tag ok">доверие</span><b>no-train пуст на всём рынке.</b><br>Из 10 global + 4 RU no-train на СВОЁМ файле не даёт никто (Perlego — только на каталоге издателя). Imprint/Learneo обучаются напрямую. Клин валиден.</div>
+<div class="card"><span class="tag warn">RU</span><b>RU-ядро пусто (21 подтверждение).</b><br>Яндекс «люмен» не работает на загруженных файлах; якорь пересмотра — 01.06.2027. Ни один RU-игрок не обрабатывает свой файл читателя.</div>
+<div class="card"><span class="tag bad">риск</span><b>Карта персонажей — и сила, и хрупкость.</b><br>Единственное реальное преимущество, но: род (муж. творительный → женский чип), отчества, одно имя на трёх людей. В MVP не заявлять до закрытия C197/C169/C173/C190.</div>
+</div>
+<p><b>Инженерный урок:</b> «зелёный» ≠ «проверено». Мёртвые AC-проверки и несовпадение «эпохи индекса» уже давали ложную правду (витрина сменила карту Гоголя без единого падения метрики). Теперь это ловится ночным чеком.</p>
+
+<h2>Конкуренты (ключевое)</h2>
+<table>
+<tr><th>Игрок</th><th>Свой файл</th><th>Чем силён / чего нет</th></tr>
+<tr><td><b>Gemini Notebook</b></td><td>Да</td><td>BYO + RU + 80 языков, цитата только в чате, $4.99. Нет фич чтения (рекап по позиции, оффлайн).</td></tr>
+<tr><td><b>Peel</b> ★</td><td>Да</td><td>BYO + spoiler-safe рекап, free. Но EN-only, L1, без цитаты/no-train/ручки.</td></tr>
+<tr><td><b>Blinkist PRO</b></td><td>Да (PRO)</td><td>$139.99+/год. Прямо собирает данные в AI-фичи.</td></tr>
+<tr><td><b>MBook</b> (Synapps)</td><td>Да</td><td>Карточки из PDF/EPUB/FB2, 180+ языков. Без цитат и rich-форматов.</td></tr>
+<tr><td><b>Яндекс Книги</b></td><td>Нет</td><td>Саммари внутри Плюса (449₽). BYO=0; «люмен» не на своих файлах.</td></tr>
+<tr><td><b>СоКратко / MyBook / SmartReading</b></td><td>Нет</td><td>Авторские саммари, rich нет, BYO нет. SmartReading 799→399₽/мес.</td></tr>
+</table>
+<p class="muted">Итог: ядро «своя книга + продукт чтения» частично закрывают только Peel (главы) и MBook (карточки). Ни один не даёт «рекап по позиции + ручка гранулярности + цитата + RU» в одном продукте.</p>
+
+<h2>Где сейчас / что дальше</h2>
+<ul>
+<li><span class="tag ok">сделано</span> Ночной цикл починен: лимит по времени до 08:00, зависания убиваются таймаутом.</li>
+<li><span class="tag ok">сделано</span> A/B-эволюция по статистике: решение при n≥3 прогонов, копия победителя только при проигрыше &gt;30%, без авто-мутаций.</li>
+<li><span class="tag warn">дальше</span> C197 (род в склейке) → C155–C157; витрину пере-снимать при каждом бампе индекса.</li>
+<li><span class="tag warn">v1</span> 4 компонента + end-to-end есть; боевой LLM-конденсат и реальный NER — следующий шаг.</li>
+<li><span class="tag warn">цена</span> global $99–149/год; RU 399–799₽/мес, не дешевле 449₽ бандла Плюса.</li>
+</ul>
+
+<div class="foot">
+Источники: <code>research/09</code> (launch-readiness), <code>research/10</code> (приёмочный чеклист), <code>ОТЧЁТ_НОЧИ.md</code>, <code>intel/AB_VARIANTS</code>, <code>research/07–08</code>. Собрано агентом 22.12.2026. Все цифры — из замеров харнессов, не оценки.
+</div>
+</div>
+</body>
+</html>
