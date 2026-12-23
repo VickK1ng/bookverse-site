@@ -6,7 +6,7 @@
   --surface-2: #EFEBE1;
   --ink: #16161A;
   --ink-soft: #4A4843;
-  --muted: #726E64;
+  --muted: #635F56;
   --line: #C9C2B3;
   --line-soft: #DAD4C6;
   --red: #B3261E;
@@ -95,6 +95,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .drop p { margin: 0; color: var(--ink-soft); max-width: 62ch; }
 .drop .row { display: flex; flex-wrap: wrap; gap: 10px; }
 .drop .hint { font-size: 13px; color: var(--muted); }
+.privacy {
+  font-size: 13px; color: var(--ink-soft);
+  border-left: 2px solid var(--red); padding-left: 9px; max-width: 62ch;
+}
+.linkish {
+  background: none; border: 0; padding: 0; font: inherit; color: var(--ink);
+  text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px;
+}
+.linkish:hover { text-decoration-color: var(--red); }
 textarea#paste {
   width: 100%; min-height: 120px; resize: vertical;
   font-family: var(--serif); font-size: 15px; line-height: 1.55;

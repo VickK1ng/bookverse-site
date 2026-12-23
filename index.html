@@ -24,13 +24,13 @@
 <section class="start" id="start">
   <div class="drop" id="drop">
     <h1>Ваша книга — в рекап, конденсат и карту персонажей</h1>
-    <p>Перетащите файл <b>.txt</b>, <b>.md</b> или <b>.fb2</b> — или откройте демо-книгу. Всё считается здесь же, в браузере: файл никуда не отправляется и не попадает в обучение моделей.</p>
+    <p>Перетащите файл <b>.txt</b>, <b>.md</b> или <b>.fb2</b> в это окно — или откройте демо-книгу.</p>
     <div class="row">
       <label class="btn" for="file">Выбрать файл</label>
       <button class="btn ghost" id="btnDemo">Открыть демо-книгу</button>
-      <button class="btn ghost" id="btnPaste">Вставить текст</button>
     </div>
-    <div class="hint" id="hint">Глава определяется по заголовкам «Глава N» / «Chapter N»; если их нет — по абзацам.</div>
+    <div class="privacy">Текст обрабатывается в этой вкладке: файл никуда не отправляется и не попадает в обучение моделей.</div>
+    <div class="hint" id="hint">Глава определяется по заголовкам «Глава N» / «Chapter N»; если их нет — по абзацам. <button class="linkish" id="btnPaste" type="button">Нет файла? Вставьте текст</button></div>
     <div class="err" id="err" role="alert"></div>
     <textarea id="paste" hidden placeholder="Вставьте текст книги (минимум несколько абзацев)…"></textarea>
     <div class="row" id="pasteRow" hidden>
