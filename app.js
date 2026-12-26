@@ -2,7 +2,11 @@
    Ничего не уходит из браузера: разбор и анализ целиком на клиенте. */
 
 const $ = (s) => document.querySelector(s);
-const STOP = new Set(("и в во не что он на я с со как а то все она так его но да ты к у же вы за бы по только ее мне было вот от меня еще нет о из ему теперь когда даже ну ли если уже или ни быть был него до вас нибудь опять уж вам ведь там потом себя ничего ей может они тут где есть надо ней для мы тебя их чем была сам чтоб без будто чего раз тоже себе под будет ж тогда кто этот того потому этого какой совсем ним здесь этом один почти мой тем чтобы нее сейчас были куда зачем всех никогда можно при наконец два об другой хоть после над больше тот через эти нас про всего них какая много разве три эту моя впрочем хорошо свою этой перед иногда лучше чуть том нельзя такой им более всегда конечно всю между это очень также свой всё свои своя своих который которые который которая которое которых которая это этого этом эта эти этих им их ими ей ею его её оно они мы вы ты я".split(/\s+/)));
+const STOP = new Set([
+  ...("и в во не что он на я с со как а то все она так его но да ты к у же вы за бы по только ее мне было вот от меня еще нет о из ему теперь когда даже ну ли если уже или ни быть был него до вас нибудь опять уж вам ведь там потом себя ничего ей может они тут где есть надо ней для мы тебя их чем была сам чтоб без будто чего раз тоже себе под будет ж тогда кто этот того потому этого какой совсем ним здесь этом один почти мой тем чтобы нее сейчас были куда зачем всех никогда можно при наконец два об другой хоть после над больше тот через эти нас про всего них какая много разве три эту моя впрочем хорошо свою этой перед иногда лучше чуть том нельзя такой им более всегда конечно всю между это очень также свой всё свои своя своих который которые которая которое которых это этого этом эта эти этих им их ими ей ею его её оно они мы вы ты я").split(/\s+/),
+  // английские стоп-слова: книги на английском — такой же целевой язык, как русский
+  ...("the a an and or but if then than that this these those there here of in on at to for from by with without about into over under after before between during while when where why how all any both each few more most other some such no nor not only own same so too very can will just should now i you he she it we they me him her us them my your his its our their what which who whom whose been being have has had having do does did doing would could may might must shall am is are was were be one two three also as up down out off again further once because until against among within upon whose").split(/\s+/),
+]);
 
 const state = { book: null, gate: 1, tab: "recap", fileName: "" };
 
@@ -13,7 +17,10 @@ fetch("version.json", { cache: "no-store" })
   .catch(() => { $("#ver").textContent = "dev"; });
 
 /* ---------------- разбор текста ---------------- */
-const CH_RE = /^\s*(?:глава|часть|chapter|part)\s*([0-9]{1,3}|[ivxlcdm]{1,7})\b[\s.:—–-]*(.*)$/i;
+// «Глава 3», «Chapter 12», «Chapter One», «Part IV», «Book Two» — два языка сразу
+const CH_RE = /^\s*(?:глава|часть|chapter|part|book)\s+([0-9]{1,3}|[ivxlcdm]{1,7}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b[\s.:—–-]*(.*)$/i;
+// самостоятельные заголовки без номера
+const SECTION_RE = /^\s*(prologue|epilogue|interlude|foreword|afterword|пролог|эпилог|интермедия|предисловие|послесловие)\b[\s.:—–-]*(.*)$/i;
 
 function fromFB2(raw) {
   const doc = new DOMParser().parseFromString(raw, "application/xml");
@@ -44,11 +51,18 @@ function splitChapters(raw) {
   };
   for (const line of lines) {
     const m = line.match(CH_RE);
+    const sec = line.match(SECTION_RE);
     const md = line.match(/^#{1,3}\s+(.+)$/);
     if (m) {
       flush();
       const num = m[1], rest = (m[2] || "").trim().replace(/^[.:—–-]\s*/, "");
       cur = { title: rest || `Глава ${num}` };
+      explicit++;
+    } else if (sec) {
+      flush();
+      const rest = (sec[2] || "").trim().replace(/^[.:—–-]\s*/, "");
+      const name = sec[1].charAt(0).toUpperCase() + sec[1].slice(1).toLowerCase();
+      cur = { title: rest ? `${name}. ${rest}` : name };
       explicit++;
     } else if (md && md[1].length < 90) {
       flush();
@@ -99,7 +113,11 @@ function buildBook(raw, name) {
     paras.forEach((p, pi) => sentencesOf(p).forEach((s, si) => sents.push({ text: s, ch: ci, para: pi, si })));
     return { i: ci, title: c.title, paras, sents };
   });
-  return { name, chapters, confidence: parsed.confidence, chars: raw.length };
+  // язык книги: по соотношению кириллицы и латиницы — от него зависит список стоп-слов
+  const cyr = (raw.match(/[а-яё]/gi) || []).length;
+  const lat = (raw.match(/[a-z]/gi) || []).length;
+  const lang = cyr >= lat ? "ru" : "en";
+  return { name, chapters, confidence: parsed.confidence, chars: raw.length, lang };
 }
 
 /* ---------------- анализ ---------------- */
@@ -138,40 +156,89 @@ function scoreSentences(book, upto) {
 
 const NAMES_TAIL = /(?:ович|евич|овна|евна|ична|ыч|ич)$/;
 // частые русские имена: имя в начале фразы тоже считается (иначе половина упоминаний теряется)
-const FIRST_NAMES = new Set(("илья мария анна пётр сергей алексей иван николай михаил андрей дмитрий александр елена ольга татьяна наталья софья вера надежда любовь екатерина ксения владимир павел борис фёдор аркадий виктор юрий григорий степан антон кирилл максим роман тимур артём егор никита олег семён тарас яков марк лука матвей захар глеб платон всеволод данила василий валерий геннадий константин игнат юлия ирина марина светлана людмила галина зоя раиса дарья лидия нелли эмма карина алиса полина софия krisтина мария mary john anna elizabeth george michael").split(/\s+/));
+const FIRST_NAMES = new Set(("илья мария анна пётр сергей алексей иван николай михаил андрей дмитрий александр елена ольга татьяна наталья софья вера надежда любовь екатерина ксения владимир павел борис фёдор аркадий виктор юрий григорий степан антон кирилл максим роман тимур артём егор никита олег семён тарас яков марк лука матвей захар глеб платон всеволод данила василий валерий геннадий константин игнат юлия ирина марина светлана людмила галина зоя раиса дарья лидия нелли эмма карина алиса полина софия " +
+  // английские имена — второй целевой язык
+  "james john robert michael william david richard joseph thomas charles christopher daniel matthew anthony donald mark paul steven andrew kenneth george joshua kevin brian edward ronald timothy jason jeffrey ryan jacob gary nicholas eric stephen jonathan larry justin scott brandon benjamin samuel gregory frank alexander raymond patrick jack dennis jerry tyler aaron henry adam douglas nathan peter zachary kyle walter harold jeremy ethan carl keith roger gerald christian terry sean arthur austin noah lawrence jesse joe bryan billy jordan albert dylan bruce willie gabriel alan juan logan wayne ralph roy eugene randy vincent russell elijah louis bobby philip johnny " +
+  "mary patricia jennifer linda elizabeth barbara susan jessica sarah karen nancy margaret lisa betty dorothy sandra ashley kimberly donna emily michelle carol amanda melissa deborah stephanie rebecca laura sharon cynthia kathleen amy shirley angela helen anna brenda pamela nicole samantha katherine emma ruth christine catherine debra rachel carolyn janet virginia maria heather diane julie joyce victoria kelly christina joan evelyn lauren judith olivia frances martha cheryl megan andrea hannah jacqueline ann jean alice kathryn gloria teresa doris sara janice julia marie madison grace judy theresa beverly denise marilyn amber danielle rose brittany diana abigail natalie jane lori alexis tiffany kayla " +
+  "harry hermione ron albus severus frodo sam gandalf aragorn elizabeth darcy jane bingley edward bella katniss peeta holden caulfield scout atticus jay gatsby nick carraway huckleberry tom sawyer ishmael ahab sherlock watson").split(/\s+/));
 const SURNAME_RE = /(?:ов|ев|ёв|ин|ын|ский|ская|цкий|ко|ук|юк|ян|швили|дзе)$/;
 
-function nameKind(t) {
-  const low = t.toLowerCase();
-  if (STOP.has(low)) return null;
-  if (FIRST_NAMES.has(low)) return "first";
-  if (NAMES_TAIL.test(t)) return "patronymic";
-  if (t.length >= 5 && SURNAME_RE.test(t)) return "surname";
-  return null;
-}
-
 function extractCharacters(book, upto = book.chapters.length - 1) {
-  const recs = new Map();
+  // кандидатов ищем по всей книге (иначе имя, стоящее в начале фраз, не набирает статистику),
+  // а считаем упоминания только в открытых главах — так шторка ничего не выдаёт
+  const rowsAll = [];
   book.chapters.forEach((c, ci) => {
-    if (ci > upto) return;        // за шторкой не считаем: никаких подсказок о будущем
     c.sents.forEach((s) => {
-      const toks = s.text.match(/[А-ЯЁA-Z][а-яёa-z-]{2,}/g) || [];
-      let i = 0;
-      while (i < toks.length) {
-        if (!nameKind(toks[i])) { i++; continue; }
-        // склеиваем «Имя Отчество Фамилия» в одну метку
-        const parts = [toks[i]];
-        while (i + 1 < toks.length && parts.length < 3 && nameKind(toks[i + 1])) { parts.push(toks[++i]); }
-        const label = parts.join(" ");
-        const key = parts[0].slice(0, 5).toLowerCase();
-        if (!recs.has(key)) recs.set(key, { label, per: new Array(book.chapters.length).fill(0), total: 0 });
-        const r = recs.get(key);
-        r.per[ci] += 1;
-        r.total += 1;
-        if (label.length > r.label.length) r.label = label;
-        i++;
-      }
+      const toks = s.text.match(/[А-ЯЁA-Z][а-яёa-z'-]{2,}/g) || [];
+      if (toks.length) rowsAll.push({ ci, toks });
     });
+  });
+  const rows = rowsAll.filter((r) => r.ci <= upto);
+
+  // имена, устойчиво стоящие внутри фразы (для английского — основной сигнал: John said, "…", said Mary)
+  const midCount = new Map();
+  rowsAll.forEach(({ toks }) => {
+    for (let i = 1; i < toks.length; i++) {
+      const low = toks[i].toLowerCase();
+      if (STOP.has(low)) continue;
+      midCount.set(toks[i], (midCount.get(toks[i]) || 0) + 1);
+    }
+  });
+  // пары «Имя Фамилия» (Mira Kessler) — если пара повторяется, оба слова считаем именем,
+  // иначе имя, стоящее только в начале фразы, теряется
+  const pairCount = new Map();
+  rowsAll.forEach(({ toks }) => {
+    for (let i = 0; i + 1 < toks.length; i++) {
+      const a = toks[i], b = toks[i + 1];
+      if (STOP.has(a.toLowerCase()) || STOP.has(b.toLowerCase())) continue;
+      if (a.length < 3 || b.length < 3) continue;
+      pairCount.set(`${a}|${b}`, (pairCount.get(`${a}|${b}`) || 0) + 1);
+    }
+  });
+  const paired = new Set();
+  pairCount.forEach((n, key) => {
+    if (n < 2) return;
+    key.split("|").forEach((t) => paired.add(t));
+  });
+  const contextual = new Set([...midCount].filter(([, n]) => n >= 2).map(([t]) => t));
+  paired.forEach((t) => contextual.add(t));
+  // слово, которое регулярно стоит в начале фраз (Mira brought the key…), — тоже имя;
+  // порог 3 отсекает случайные «The/Inside», а стоп-слова отсекаются явно
+  const initialCount = new Map();
+  rowsAll.forEach(({ toks }) => {
+    const t = toks[0];
+    if (!t || STOP.has(t.toLowerCase())) return;
+    initialCount.set(t, (initialCount.get(t) || 0) + 1);
+  });
+  initialCount.forEach((n, t) => { if (n >= 3) contextual.add(t); });
+
+  const nameKind = (t) => {
+    const low = t.toLowerCase();
+    if (STOP.has(low)) return null;
+    if (FIRST_NAMES.has(low)) return "first";
+    if (NAMES_TAIL.test(t)) return "patronymic";
+    if (t.length >= 5 && SURNAME_RE.test(t)) return "surname";
+    if (contextual.has(t)) return "context";
+    return null;
+  };
+
+  const recs = new Map();
+  rows.forEach(({ ci, toks }) => {
+    let i = 0;
+    while (i < toks.length) {
+      if (!nameKind(toks[i])) { i++; continue; }
+      // склеиваем «Имя Отчество Фамилия» / «First Last» в одну метку
+      const parts = [toks[i]];
+      while (i + 1 < toks.length && parts.length < 3 && nameKind(toks[i + 1])) { parts.push(toks[++i]); }
+      const label = parts.join(" ");
+      const key = parts[0].slice(0, 5).toLowerCase();
+      if (!recs.has(key)) recs.set(key, { label, per: new Array(book.chapters.length).fill(0), total: 0 });
+      const r = recs.get(key);
+      r.per[ci] += 1;
+      r.total += 1;
+      if (label.length > r.label.length) r.label = label;
+      i++;
+    }
   });
   return [...recs.values()].filter((r) => r.total >= 2).sort((a, b) => b.total - a.total).slice(0, 10);
 }
@@ -282,6 +349,7 @@ function renderStatus() {
   $("#status").innerHTML = `<span><b>${esc(b.name)}</b></span>
     <span>глав: <b>${b.chapters.length}</b></span>
     <span>уверенность структуры: <b>${conf}</b></span>
+    <span>язык: <b>${b.lang === "ru" ? "русский" : "английский"}</b></span>
     <span>знаков: <b>${b.chars.toLocaleString("ru-RU")}</b></span>
     <span class="ok">файл не покидал браузер</span>
     <span class="right"><a href="report.html" style="color:#726E64;font-size:12.5px">отчёт проекта</a></span>`;
@@ -338,11 +406,15 @@ async function handleFile(file) {
 }
 
 $("#file").addEventListener("change", (e) => handleFile(e.target.files[0]));
-$("#btnDemo").addEventListener("click", async () => {
-  const r = await fetch("sample.txt", { cache: "no-store" });
-  if (!r.ok) return fail("Демо-книга недоступна.");
-  openBook(buildBook(await r.text(), "Демо: Заречная (5 глав)"));
-});
+async function openDemo(url, label, failMsg) {
+  const r = await fetch(url, { cache: "no-store" });
+  if (!r.ok) return fail(failMsg);
+  openBook(buildBook(await r.text(), label));
+}
+$("#btnDemo").addEventListener("click", () =>
+  openDemo("sample.txt", "Демо: Заречная (5 глав)", "Демо-книга недоступна."));
+$("#btnDemoEn").addEventListener("click", () =>
+  openDemo("sample-en.txt", "Demo: The Ferry (5 chapters)", "English demo book is unavailable."));
 $("#btnPaste").addEventListener("click", () => {
   $("#paste").hidden = false; $("#pasteRow").hidden = false; $("#paste").focus();
 });

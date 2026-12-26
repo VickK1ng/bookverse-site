@@ -1,16 +1,16 @@
 {
-  "version": "bv-837bc01139",
-  "deployed_at": "2026-12-23T17:32:37+0700",
-  "built": "2026-12-23T10:32:37Z",
+  "version": "bv-f4b6ed79aa",
+  "deployed_at": "2026-12-26T10:44:26+0700",
+  "built": "2026-12-26T03:44:26Z",
   "source": "bookverse-summary",
-  "source_commit": "4c0bdc0",
+  "source_commit": "11a5491",
   "variants": {
     "cluster_key": "specific",
     "chip_key": "base"
   },
   "decisions": {
-    "cluster_key": "держим; specific лучше — копим статистику (n=2/3)",
-    "chip_key": "держим base; ablt в пределах ≤30% (средн. 9%) — копим статистику (n=2/3), мутаций нет"
+    "cluster_key": "ПРОДВИНУТЬ specific в дефолт (n=5≥3, без регрессий)",
+    "chip_key": "держим base; ablt в пределах ≤30% (средн. 16%) — копим статистику (n=5/3), мутаций нет"
   },
   "gate": {
     "axes": {
